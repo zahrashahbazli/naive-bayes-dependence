@@ -1,0 +1,19 @@
+{
+  "sklearn_max_abs_prob_diff": 4.6074255521944e-15,
+  "sklearn_predictions_identical": true,
+  "derivation_max_abs_logodds_err": 1.4210854715202004e-14,
+  "truth_ece_copy_eps0.0": 0.0018463009079632815,
+  "truth_ece_copy_eps0.3": 0.001682008839880675,
+  "truth_ece_latent_eps0.0": 0.002415777683100136,
+  "truth_ece_latent_eps0.2": 0.0019354959977213137,
+  "lr_w0_no_copies": 2.8348490155333534,
+  "lr_w0_and_copies_with_5_copies": [
+    0.4735035525807407,
+    0.4735035525807407,
+    0.4735035525807407,
+    0.4735035525807407,
+    0.4735035525807407,
+    0.4735035525807407
+  ],
+  "lr_sum_of_copy_weights": 2.8410213154844444
+}
