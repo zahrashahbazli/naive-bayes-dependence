@@ -44,7 +44,7 @@ def run_checks(verbose=True):
         pt = true_posterior(prob, Xc, 5, eps, mode)
         res[f"truth_ece_{mode}_eps{eps}"] = ece(yc, pt)
 
-    # 4. logistic regression splits x0's weight across the copies instead of double-counting
+    # logistic regression splits x0's weight across the copies instead of double-counting
     X, y, _ = sample(prob, 20000, 0, rng=rng)
     w_single = LogisticRegression(C=1.0, max_iter=2000).fit(X, y).coef_[0][0]
     Xm = np.hstack([X, np.repeat(X[:, [0]], 5, axis=1)])
