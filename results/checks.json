@@ -15,5 +15,11 @@
     0.47350355258074067,
     0.47350355258074067
   ],
-  "lr_sum_of_copy_weights": 2.841021315484444
+  "lr_sum_of_copy_weights": 2.841021315484444,
+  "m5_n200_mean_abs_estimation_err": 0.5460045229977485,
+  "m5_n200_mean_abs_duplication_term": 6.529058282578322,
+  "m5_n2000_mean_abs_estimation_err": 0.1777625118969146,
+  "m5_n2000_mean_abs_duplication_term": 6.825606381457247,
+  "m5_n10000_mean_abs_estimation_err": 0.06863137320946752,
+  "m5_n10000_mean_abs_duplication_term": 7.0282135369843814
 }

@@ -1,42 +1,172 @@
+
 # Naive Bayes under Controlled Feature Dependence
 
 CSCI4734 Machine Learning, Fall 2026, CRN 10551, Team 5:
-Zahra Shahbazli (20509), Sabir Dadashli (14141), Ilham Jalilov (19812). Project topic 10.
+Zahra Shahbazli (20509), Sabir Dadashli (14141), Ilham Jalilov (19812).
+Project topic 10.
 
-## What is here
+## Project Overview
+
+This project investigates how violations of the conditional independence
+assumption affect Bernoulli Naive Bayes. Synthetic binary datasets are
+generated with controlled feature dependence and duplicated informative
+features.
+
+We examine how feature dependence, training sample size, smoothing,
+and class imbalance affect classification accuracy, probability
+estimation, and calibration.
+
+Bernoulli Naive Bayes is implemented from scratch and compared with
+scikit-learn's implementation, logistic regression, feature removal
+baselines, and calibration methods. The exact Bayes posterior is used
+as a theoretical benchmark.
+
+## Repository Structure
 
 | Path | Contents |
 |---|---|
-| `src/bnb.py` | Bernoulli Naive Bayes from scratch (log space, Lidstone smoothing) |
-| `src/generate.py` | Synthetic data with controlled dependence (copy and latent modes) and the exact Bayes posterior |
-| `src/models.py` | All compared models: NB, scikit-learn NB, logistic regression, oracle and correlation-filter de-duplication, Platt and isotonic calibration |
-| `src/metrics.py` | Accuracy, ROC AUC, log loss, Brier score, ECE, KL to the true posterior |
-| `src/checks.py` | E0 correctness checks (matches sklearn, verifies the derivation, validates the true posterior) |
-| `src/run.py` | Experiments E1–E6 with 10 seeds, writes `results/*.csv` and logs to MLflow |
-| `src/plots.py` | Figures in `results/figures/` |
-| `notebooks/01_derivation_checks.ipynb` | Derivation and checks |
-| `notebooks/02_experiments.ipynb` | All results, tables and figures, plus the MLflow run list |
-| `notebooks/03_demo.ipynb` | Live demo for the presentation |
-| `results/` | Per-seed CSVs, `checks.json`, figures, `mlflow_runs.csv` (portable export of every MLflow run) |
-| `report/` | Final report (.docx and .pdf) |
-| `slides/` | Presentation (.pptx and .pdf), 10 slides |
-| `AI_interaction_log.md` | Record of generative-AI use, as required by the syllabus |
+| `src/bnb.py` | Bernoulli Naive Bayes from scratch using log-space calculations and Lidstone smoothing |
+| `src/generate.py` | Synthetic data generation with controlled dependence (copy and latent modes) and the exact Bayes posterior |
+| `src/models.py` | Compared models: Naive Bayes, scikit-learn NB, logistic regression, oracle and correlation-filter feature removal, Platt and isotonic calibration |
+| `src/metrics.py` | Accuracy, ROC AUC, log loss, Brier score, ECE, and KL divergence to the true posterior |
+| `src/checks.py` | E0 correctness checks: scikit-learn agreement, log-odds derivation, posterior calibration, logistic regression weights, and estimation versus duplication error |
+| `src/run.py` | Experiment execution, result storage, MLflow tracking, and CSV export of recorded runs |
+| `src/plots.py` | Generation of figures in `results/figures/` |
+| `notebooks/01_derivation_checks.ipynb` | Mathematical derivation and correctness checks |
+| `notebooks/02_experiments.ipynb` | Experimental results, tables, figures, and MLflow run list |
+| `notebooks/03_demo.ipynb` | Live demonstration for the presentation |
+| `results/` | Per-seed experimental CSVs, `checks.json`, figures, and `mlflow_runs.csv` |
+| `requirements.txt` | Required Python dependencies |
 
-## Reproduce
+## Experiments
+
+The main experiments are repeated across 10 random seeds.
+
+| Experiment | Description |
+|---|---|
+| E0 | Mathematical and implementation correctness checks |
+| E1 | Effect of duplicating an informative feature |
+| E2 (Copy) | Effect of conditional dependence using the copy mechanism |
+| E2 (Latent) | Effect of conditional dependence using the latent mechanism |
+| E3 | Effect of training sample size |
+| E4 | Effect of Lidstone smoothing |
+| E4b | Selection of the smoothing parameter |
+| E5 | Effect of probability calibration methods |
+| E6 | Effect of class imbalance |
+
+## Evaluation Metrics
+
+The models are evaluated using the following metrics:
+
+- Accuracy
+- ROC AUC
+- Log loss
+- Brier score
+- Expected Calibration Error (ECE)
+- KL divergence to the exact Bayes posterior
+
+These metrics allow us to evaluate both classification performance
+and the reliability of predicted probabilities.
+
+## Reproduce the Results
+
+Run all commands from the repository root.
+
+### 1. Install dependencies
 
 ```bash
 pip install -r requirements.txt
-python -m src.checks      # E0: correctness checks
-python -m src.run         # all experiments (about 1 minute on 2 cores)
-python -m src.plots       # figures
+```
+
+### 2. Run correctness checks
+
+```bash
+python -m src.checks
+```
+
+The checks verify:
+
+- Agreement between our implementation and scikit-learn.
+- The mathematical derivation of duplicated-feature log-odds.
+- Calibration of the exact Bayes posterior.
+- Logistic regression weight distribution across duplicated features.
+- Estimation and duplication errors at different training sample sizes.
+
+### 3. Run all experiments
+
+```bash
+python -m src.run
+```
+
+This runs the experiments, saves the numerical results, records
+experiment information in MLflow, and exports the recorded runs to
+`results/mlflow_runs.csv`.
+
+Individual experiments can also be executed separately. For example:
+
+```bash
+python -m src.run E1
+```
+
+To update the saved correctness checks:
+
+```bash
+python -m src.run E0
+```
+
+### 4. Generate figures
+
+```bash
+python -m src.plots
+```
+
+The generated figures are saved in `results/figures/`.
+
+### 5. Open the MLflow interface
+
+```bash
 mlflow ui --backend-store-uri sqlite:///results/mlflow.db
 ```
 
-Run the commands from this folder. All randomness is seeded, so the numbers in the report are reproduced exactly.
+Open `http://localhost:5000` in a web browser to inspect the
+recorded experiments.
 
-### About MLflow
+Fixed random seeds are used to ensure reproducibility. Minor
+numerical differences may occur across platforms and library versions.
 
-MLflow stores absolute file paths, so a tracking store made on one computer does not work on another. The store
-(`results/mlflow.db` and `mlruns/`) is therefore not included. `python -m src.run` builds it on your computer in about a
-minute, and it detects and replaces a store copied from somewhere else. To read the runs without running anything,
-open `results/mlflow_runs.csv`.
+## About MLflow
+
+MLflow is used to track experiment parameters, evaluation metrics,
+and artifacts. Experiments are organized using parent runs and
+nested runs for individual experimental settings.
+
+The local tracking database is created automatically in
+`results/mlflow.db` when running `python -m src.run`.
+
+The tracking database and local artifact directory are not included
+in the repository to avoid machine-specific path issues.
+
+A portable export of the recorded runs is available in
+`results/mlflow_runs.csv`, which can be inspected without starting
+MLflow.
+
+Running experiments multiple times adds new runs to the existing
+tracking database.
+
+## Key Findings
+
+- Duplicating informative features causes Naive Bayes to count
+  the same evidence multiple times, resulting in overconfident
+  probability estimates.
+- Classification accuracy can remain relatively high even when
+  probability calibration deteriorates substantially.
+- Increasing the training sample size reduces parameter estimation
+  error but does not eliminate the effects of conditional dependence.
+- Logistic regression learns feature weights jointly and can
+  distribute weight across identical features.
+- Feature removal and probability calibration can reduce the
+  negative effects of dependence, although their effectiveness
+  depends on the underlying dependence mechanism.
+
+The results demonstrate why classification accuracy alone is
+insufficient when reliable probability estimates are required.

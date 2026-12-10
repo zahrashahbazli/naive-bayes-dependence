@@ -134,5 +134,20 @@ def main(selected=None):
         print("E4b done")
 
 
+ # Export MLflow runs for analysis in the experiments notebook.
+    experiment = mlflow.get_experiment_by_name(
+        "naive_bayes_feature_dependence"
+    )
+
+    runs = mlflow.search_runs(
+        experiment_ids=[experiment.experiment_id]
+    )
+
+    export_path = os.path.join(RES, "mlflow_runs.csv")
+    runs.to_csv(export_path, index=False)
+
+    print(f"MLflow runs exported: {len(runs)} rows")
+
+
 if __name__ == "__main__":
     main(sys.argv[1:] or None)
