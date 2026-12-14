@@ -85,13 +85,14 @@ def main(selected=None):
     mlflow.set_experiment("naive_bayes_feature_dependence")
 
     # MLflow: one parent run per experiment, one nested run per setting
-    with mlflow.start_run(run_name="E0_checks"):
-        chk = run_checks(verbose=False)
-        mlflow.log_dict(chk, "checks.json")
-        for k, v in chk.items():
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                mlflow.log_metric(k, v)
-        json.dump(chk, open(os.path.join(RES, "checks.json"), "w"), indent=2)
+    if not selected or "E0" in selected:
+        with mlflow.start_run(run_name="E0_checks"):
+            chk = run_checks(verbose=False)
+            mlflow.log_dict(chk, "checks.json")
+            for k, v in chk.items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    mlflow.log_metric(k, v)
+            json.dump(chk, open(os.path.join(RES, "checks.json"), "w"), indent=2)
 
     for name, (settings, which) in experiments().items():
         if selected and not any(name.startswith(s) for s in selected):
@@ -119,7 +120,7 @@ def main(selected=None):
                             mlflow.log_metric(f"{model}.{met}.std", agg.loc[model, (met, "std")])
         print(f"{name}: {len(df)} rows in {time.time()-t0:.1f}s")
 
-    if not selected or "E4" in selected:
+    if not selected or "E4" in selected or "E4b" in selected:
         alphas = (0.01, 0.03, 0.1, 0.3, 1, 3, 10)
         rows = Parallel(n_jobs=-1)(delayed(alpha_tuning_run)(m, seed, alphas) for m in (0, 5, 10) for seed in SEEDS)
         df = pd.DataFrame([r for rr in rows for r in rr])
@@ -134,7 +135,7 @@ def main(selected=None):
         print("E4b done")
 
 
- # Export MLflow runs for analysis in the experiments notebook.
+    # Export MLflow runs for analysis in the experiments notebook.
     experiment = mlflow.get_experiment_by_name(
         "naive_bayes_feature_dependence"
     )

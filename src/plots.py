@@ -19,7 +19,7 @@ STYLE = {
     "bayes":       dict(color="#666666", ls="--", label="Bayes (true posterior)"),
     "nb":          dict(color="#257de0", ls="-",  label="Naive Bayes"),
     "lr":          dict(color="#f47230", ls="-",  label="Logistic regression"),
-    "nb_oracle":   dict(color="#00b894", ls="-",  label="NB, copies removed (oracle)"),
+    "nb_oracle":   dict(color="#00b894", ls="-",  label="NB, extra features removed"),
     "nb_corr":     dict(color="#008a17", ls=":",  label="NB, corr. filter τ=0.8"),
     "nb_platt":    dict(color="#6a4ce2", ls="-",  label="NB + Platt"),
     "nb_isotonic": dict(color="#ec4647", ls="-",  label="NB + isotonic"),
@@ -99,9 +99,10 @@ def fig_reliability_and_logodds():
         idx = np.random.default_rng(1).choice(len(pt), 3000, replace=False)
         ax.scatter(lg(pt[idx]), lg(pnb[idx]), s=9, color=STYLE["nb"]["color"], alpha=0.35,
                    edgecolors="none", label="Naive Bayes")
-        lim = 12
+        lim = max(12, 1.05 * np.max(np.abs(lg(pnb[idx]))))
         ax.plot([-lim, lim], [-lim, lim], color="#999999", lw=1, ls="--")
-        ax.set_xlim(-6, 6); ax.set_ylim(-lim, lim)
+        xlim = max(6, 1.05 * np.max(np.abs(lg(pt[idx]))))
+        ax.set_xlim(-xlim, xlim); ax.set_ylim(-lim, lim)
         ax.set_xlabel("true log-odds"); ax.set_ylabel("NB log-odds")
         ax.set_title(f"NB vs true log-odds, m = {m}")
     fig.tight_layout()

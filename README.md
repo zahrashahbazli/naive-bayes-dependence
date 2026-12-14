@@ -35,6 +35,8 @@ as a theoretical benchmark.
 | `notebooks/01_derivation_checks.ipynb` | Mathematical derivation and correctness checks |
 | `notebooks/02_experiments.ipynb` | Experimental results, tables, figures, and MLflow run list |
 | `notebooks/03_demo.ipynb` | Live demonstration for the presentation |
+| `notebooks/04_data_analysis.ipynb` | Exploratory data analysis and conditional dependence plots |
+| `results/figures/eda_*.png` | Feature distributions, conditional correlations and dependence |
 | `results/` | Per-seed experimental CSVs, `checks.json`, figures, and `mlflow_runs.csv` |
 | `requirements.txt` | Required Python dependencies |
 
@@ -170,3 +172,9 @@ tracking database.
 
 The results demonstrate why classification accuracy alone is
 insufficient when reliable probability estimates are required.
+
+## Scope and interpretation
+
+The optional real-world dataset experiment was not performed; the study focuses on controlled synthetic data with a known exact posterior. Main experiments use alpha = 1 as a fixed reference: E4 shows smoothing has little effect on the structural duplication error. E4b is a separate sensitivity and validation-selection experiment. Accuracy ties do not establish a uniquely optimal alpha; the log-loss choice at the upper grid boundary for duplicated features does not establish a global optimum. In latent mode, removing extra features can discard genuine information and is not an oracle posterior.
+
+For a fresh MLflow export, move any existing `results/mlflow.db` and `mlruns/` to a backup location, then run `python -m src.run` once. The exported CSV is a historical record; artifact paths from another machine are not portable.
